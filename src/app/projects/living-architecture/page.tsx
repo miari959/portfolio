@@ -43,7 +43,7 @@ export default function LivingArchitectureCaseStudy() {
     <CaseStudy
       slug="living-architecture"
       facts={facts}
-      intro="A tool that records how a Python application really runs and draws it as UML sequence diagrams. A four-stage filter keeps the calls that matter for the architecture and removes the noise: in my evaluation, 87.5 to 98.4% of the recorded events, without losing a single architectural interaction."
+      intro="A tool that records how a Python application really runs and draws it as UML sequence diagrams. A four-stage filter keeps the calls that matter for the architecture and removes the noise: in my evaluation, 87.5 to 91.2% of the recorded events, without losing a single architectural interaction."
     >
       <CaseStudySection id="problem" title="The problem">
         <p>
@@ -126,39 +126,35 @@ export default function LivingArchitectureCaseStudy() {
           every row by hand. That took about two weeks.
         </p>
         <p>
-          In the web version, it was running traces safely. Python’s <code>sys.settrace</code> is
-          process-global, so two traces running at the same time would interfere with each other,
-          and the code that starts some target applications also changes global state, such as
-          Django’s setup. The backend therefore runs one trace at a time behind an in-process lock,
-          and the Docker container runs a single worker process, because a second process would
-          have its own lock.
+          In the web version, it was running traces safely. Tracing changes state that the whole
+          Python process shares. For applications that start their own threads, the backend also
+          sets <code>threading.settrace</code>, which hooks every new thread in the process, and
+          starting some applications changes global settings, such as Django’s setup. Two traces at
+          the same time would therefore interfere with each other. The backend runs one trace at a
+          time behind an in-process lock, and the Docker container runs a single worker process,
+          because a second process would have its own lock.
         </p>
       </CaseStudySection>
 
       <CaseStudySection id="result" title="The result">
         <p>
-          I evaluated the filter on three applications with very different architectures, using the
-          same thresholds for all of them:
+          I evaluated the filter on applications with very different architectures, using the same
+          thresholds for all of them:
         </p>
         <ul>
           <li>A small procedural console application: 72 events down to 9, 87.5% less.</li>
-          <li>A Django web application: 500 events down to 8, 98.4% less.</li>
           <li>Home Assistant, which is event-driven and asynchronous: 951 events down to 84, 91.2% less.</li>
         </ul>
         <p>
-          In all three, the filter didn’t remove a single architectural interaction and left no
-          noise behind: precision and recall were 100%. I also ran it on Zulip, a chat server with
-          more than 400,000 raw events, but checked that result only at the structural level.
+          In both, the filter didn’t remove a single architectural interaction and left no noise
+          behind: precision and recall were 100%. I also ran it on Zulip, a chat server with more
+          than 400,000 raw events, but checked that result only at the structural level.
         </p>
         <p>The evaluation has limits:</p>
         <ul>
           <li>
             I labelled the events alone, so another person might judge some edge cases, such as
             constructor calls, differently.
-          </li>
-          <li>
-            Django’s trace was capped at 500 events, because each of its ten scenarios produced more
-            than 40,000.
           </li>
           <li>
             The fourth stage, which labels layers, wasn’t scored the same way, because its labels
@@ -185,12 +181,6 @@ export default function LivingArchitectureCaseStudy() {
           deleted valid calls, so stage 3 checks boundaries instead. And no fixed depth limit fits
           both a small application and a large framework, so stage 2 computes its limit for each
           trace.
-        </p>
-        <p>
-          One weakness showed up after the thesis: when I ran full Flask and Django traces in the
-          web interface, the depth limit also removed some of the applications’ own code, because it
-          sits far below the framework’s request handling. Next time, I’d count the depth only
-          across the application’s own calls and skip the framework’s layers.
         </p>
       </CaseStudySection>
     </CaseStudy>
