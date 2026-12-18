@@ -30,13 +30,13 @@ export const projects: Project[] = [
   },
   {
     slug: "qutime",
-    title: "QuTime: machine learning for hospital shift planning",
+    title: "QuTime: AI-based hospital shift planning",
     summary:
-      "I profiled and prepared a university hospital’s scheduling data and trained forecasting models for an AI-based system that plans shifts by combining machine learning with rule-based constraint satisfaction. In testing, it fulfilled more than 75% of staff shift wishes.",
-    role: "Data profiling and preparation, machine learning and coordination with the hospital",
-    setting: "Universität Rostock, industry project for QuTime with Rostock University Hospital",
-    period: "2023 to 2024",
-    stack: ["Python", "scikit-learn", "PostgreSQL", "Docker", "pytest", "Metanome"],
+      "In an industry project at Universität Rostock with the healthcare start-up QuTime, I designed and built a neural network that creates monthly shift plans from staff wishes, trained on real data from University Medical Centre Rostock. In test months, it matched 78% of the shifts that the human planners had assigned.",
+    role: "Model design and implementation, data preprocessing, training and testing",
+    setting: "Universität Rostock, industry project with QuTime",
+    period: "Winter semester 2023/24",
+    stack: ["Python", "PyTorch", "pandas", "NumPy", "Docker", "Poetry"],
     links: [],
   },
 ];
